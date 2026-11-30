@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DesiKart - E-Commerce Store</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f6f9; }
+        h1 { color: #232f3e; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        button { background: #ff9900; border: none; padding: 10px 15px; color: white; font-weight: bold; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🛒 DesiKart Online Store (Production v1.0)</h1>
+    <p>Backend Status: <strong id="status">Checking...</strong></p>
+    <div id="product-list">Loading products...</div>
+
+    <script>
+        // सुरुवातीला लोकल टेस्टिंगसाठी http://localhost:5000 वापरू, ALB लावल्यावर हा URL आपोआप काम करेल
+        const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:5000' : '';
+
+        fetch(`${API_URL}/api/health`)
+            .then(res => res.json())
+            .then(data => document.getElementById('status').innerText = data.status)
+            .catch(() => document.getElementById('status').innerText = 'DOWN (Check Backend)');
+
+        fetch(`${API_URL}/api/products`)
+            .then(res => res.json())
+            .then(products => {
+                const container = document.getElementById('product-list');
+                container.innerHTML = products.map(p => `
+                    <div class="card">
+                        <h3>${p.name}</h3>
+                        <p>Price: ₹${p.price} | Available Stock: ${p.stock}</p>
+                        <button onclick="alert('Added ${p.name} to cart!')">Buy Now</button>
+                    </div>
+                `).join('');
+            });
+    </script>
+</body>
+</html>
